@@ -1,5 +1,9 @@
 # WHERE THE RAIN LEANS
 
+[![make.fun bounty](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
+[![rank](https://make.fun/badge/best-open-world-game-20261224-0000/taniarestu/where-the-rain-leans/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
+[![reward](https://make.fun/badge/best-open-world-game-20261224-0000/taniarestu/where-the-rain-leans/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
+
 Cross one monsoon valley on **foot, raft, tram and kite**: open **6 sluices**
 in any order before the blue flood line reaches **Morning Market Town**.
 
