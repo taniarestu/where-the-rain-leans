@@ -51,15 +51,23 @@ RL.drawValleySilhouette = function (ctx, S, rect, parchment) {
   /* Elevation contours around the mountain, terraces and tower hill. */
   ctx.strokeStyle = parchment ? 'rgba(140,110,64,0.55)' : 'rgba(255,243,214,0.35)';
   ctx.lineWidth = 1.4;
-  for (const c of [[900, 380, 520], [640, 1060, 460], [2920, 540, 360], [2540, 1060, 330]]) {
+  for (const c of [[900, 380, 520], [2920, 540, 360], [2540, 1060, 330]]) {
     for (let i = 1; i <= 4; i++) {
       const p = m.toMap(c[0], c[1]);
       ctx.beginPath(); ctx.ellipse(p.x, p.y, c[2] * m.sx * i / 4, c[2] * 0.66 * m.sy * i / 4, -0.2, 0, 7); ctx.stroke();
     }
   }
   const terra = m.toMap(640, 1060);
-  ctx.strokeStyle = parchment ? 'rgba(74,107,98,0.8)' : 'rgba(143,168,178,0.9)';
-  for (let i = 1; i <= 5; i++) { ctx.beginPath(); ctx.ellipse(terra.x, terra.y, i * 44 * m.sx, i * 29 * m.sy, -0.18, 0, 7); ctx.stroke(); }
+  /* Same open arc sectors as the world terraces, centres stepping uphill. */
+  ctx.strokeStyle = parchment ? 'rgba(74,107,98,0.8)' : 'rgba(169,198,207,0.95)';
+  ctx.lineCap = 'round';
+  for (let i = 5; i >= 1; i--) {
+    ctx.lineWidth = Math.max(1.6, 30 * m.scale);
+    ctx.beginPath();
+    ctx.ellipse(terra.x - (5 - i) * 26 * m.sx, terra.y - (5 - i) * 18 * m.sy,
+      i * 88 * m.sx, i * 58 * m.sy, -0.1, 2.4 + (i % 3) * 0.2, 5.95 - (i % 4) * 0.14);
+    ctx.stroke();
+  }
   const salt = m.toMap(2860, 1980);
   ctx.fillStyle = parchment ? 'rgba(184,110,88,0.65)' : 'rgba(200,162,82,0.75)';
   ctx.fillRect(salt.x - 190 * m.sx, salt.y - 120 * m.sy, 380 * m.sx, 240 * m.sy);

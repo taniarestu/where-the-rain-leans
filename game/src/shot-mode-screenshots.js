@@ -19,11 +19,13 @@ RL.stageShot = function (S, shot) {
     S.ways = ['foot', 'raft', 'tram'];
     S.floodT = 252; S.elapsed = 348;
     S.mode = 'foot';
-    S.player.x = 1500; S.player.y = 1790;
-    S.raft.x = 1395; S.raft.y = 1930; S.raft.ang = -0.5;
-    S.tram.t = 0.52; S.tram.dir = 1;           /* mid-bridge */
-    S.cam.x = 1950; S.cam.y = 1080; S.cam.zoom = 0.40; S.cam.locked = true;
-    S.route = { pts: [[1500, 1790], [1880, 1560], [2360, 1300]], label: 'Gorge Sluice',
+    S.player.x = 1420; S.player.y = 1620;
+    S.raft.x = 1340; S.raft.y = 1680; S.raft.ang = -0.5;
+    S.tram.t = 0.64; S.tram.dir = 1;           /* east span of the bridge */
+    /* Wider, further north than before: Sail Mountain's cone and smoke
+       plume clear the top-left HUD instead of hiding behind it. */
+    S.cam.x = 1900; S.cam.y = 655; S.cam.zoom = 0.33; S.cam.locked = true;
+    S.route = { pts: [[1420, 1620], [1880, 1560], [2360, 1300]], label: 'Gorge Sluice',
       estimate: 'by tram across the gorge · about 1.4 min' };
     S.banner = null;
   } else if (shot === 'map') {

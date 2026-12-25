@@ -46,17 +46,38 @@ RL.drawValleyGround = function (ctx, S) {
   ctx.fillStyle = hz; ctx.fillRect(0, 0, S.view.w, S.view.h * 0.34);
 };
 RL.drawMirrorTerraces = function (ctx, S, t) {
+  /* Stepped flooded paddies, not rings: each level is an open arc sector
+     whose centre steps uphill (north-west) as it rises, the south side
+     left open to the path, with radial bunds dividing the plots. */
   const c = RL.toScreen(S, 640, 1060), z = S.cam.zoom;
+  ctx.lineCap = 'round';
   for (let i = 10; i >= 1; i--) {
     const rx = i * 46 * z, ry = i * 30 * z * RL.OBLIQUE;
-    ctx.beginPath(); ctx.ellipse(c.x + (10 - i) * 7 * z, c.y + (10 - i) * 3 * z, rx, ry, -0.18, 0, 7);
-    ctx.fillStyle = i % 2 ? '#8FA8B2' : '#5E8577'; ctx.fill();
-    ctx.strokeStyle = 'rgba(255,243,214,0.5)'; ctx.lineWidth = Math.max(1, 2.4 * z); ctx.stroke();
+    const cx = c.x - (10 - i) * 9 * z, cy = c.y - (10 - i) * 6 * z;
+    const a0 = 2.35 + (i % 3) * 0.22, a1 = 6.02 - (i % 4) * 0.15;
+    ctx.strokeStyle = '#4A6B62'; ctx.lineWidth = Math.max(2, 32 * z);   /* grass bund */
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, -0.1, a0, a1); ctx.stroke();
+    ctx.strokeStyle = i % 2 ? '#93B8C6' : '#6E97AC';                   /* silver-blue water */
+    ctx.lineWidth = Math.max(1.5, 24 * z);
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, -0.1, a0, a1); ctx.stroke();
     if (i % 2) { /* sky reflection glints on the flooded steps */
-      ctx.strokeStyle = 'rgba(255,255,255,' + (0.25 + 0.15 * Math.sin(t * 2 + i)) + ')';
-      ctx.beginPath(); ctx.ellipse(c.x, c.y, rx * 0.86, ry * 0.86, -0.18, 3.4, 5.2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.3 + 0.15 * Math.sin(t * 2 + i)) + ')';
+      ctx.lineWidth = Math.max(1, 3 * z);
+      ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, -0.1, a0 + 0.7, a0 + 1.9); ctx.stroke();
     }
   }
+  /* Radial bund walls splitting the arcs into separate mirror plots. */
+  ctx.strokeStyle = 'rgba(255,243,214,0.55)'; ctx.lineWidth = Math.max(1, 3.2 * z);
+  for (const a of [2.75, 3.45, 4.2, 4.95, 5.65]) {
+    ctx.beginPath();
+    ctx.moveTo(c.x - 81 * z + Math.cos(a) * 92 * z, c.y - 54 * z + Math.sin(a) * 60 * z * RL.OBLIQUE);
+    ctx.lineTo(c.x + Math.cos(a) * 460 * z, c.y + Math.sin(a) * 300 * z * RL.OBLIQUE);
+    ctx.stroke();
+  }
+  /* Topmost mirror pool at the offset uphill centre. */
+  ctx.fillStyle = '#CBE6EC';
+  ctx.beginPath(); ctx.ellipse(c.x - 81 * z, c.y - 54 * z, 52 * z, 30 * z * RL.OBLIQUE, -0.1, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(74,107,98,0.8)'; ctx.lineWidth = Math.max(1, 3 * z); ctx.stroke();
 };
 RL.drawSaltPans = function (ctx, S) {
   const z = S.cam.zoom, colors = ['#E8D9B8', '#C8A252', '#B86E58', '#CBE6EC', '#E4C9A8'];
@@ -101,6 +122,9 @@ RL.drawRiverAndFlood = function (ctx, S, t) {
 RL.drawSailMountain = function (ctx, S, t) {
   const s = RL.toScreen(S, 900, 430), z = Math.max(S.cam.zoom, 0.36);
   const w = 560 * z, h = 400 * z;
+  /* Pale haze halo so the cone and plume separate from the valley behind. */
+  ctx.fillStyle = 'rgba(203,230,236,0.34)';
+  ctx.beginPath(); ctx.ellipse(s.x + w * 0.12, s.y - h * 0.62, w * 0.78, h * 0.58, 0, 0, 7); ctx.fill();
   ctx.fillStyle = 'rgba(38,56,73,0.35)';
   ctx.beginPath(); ctx.ellipse(s.x, s.y + 8, w * 0.62, 34 * z, 0, 0, 7); ctx.fill();
   const cone = ctx.createLinearGradient(s.x - w / 2, s.y, s.x + w / 2, s.y - h);
@@ -112,10 +136,13 @@ RL.drawSailMountain = function (ctx, S, t) {
   ctx.beginPath(); ctx.moveTo(s.x - w * 0.13, s.y - h * 0.8); ctx.lineTo(s.x, s.y - h);
   ctx.lineTo(s.x + w * 0.14, s.y - h * 0.79); ctx.quadraticCurveTo(s.x, s.y - h * 0.7, s.x - w * 0.13, s.y - h * 0.8); ctx.fill();
   ctx.fillStyle = '#E04F33'; ctx.beginPath(); ctx.ellipse(s.x, s.y - h + 4 * z, 17 * z, 6 * z, 0, 0, 7); ctx.fill();
-  for (let i = 0; i < 6; i++) { /* drifting smoke puffs */
-    const k = ((t * 0.07 + i / 6) % 1), px = s.x + k * 190 * z + S.wind.dx * k * 90 * z;
-    ctx.fillStyle = 'rgba(240,246,248,' + (0.5 * (1 - k)) + ')';
-    ctx.beginPath(); ctx.ellipse(px, s.y - h - k * 95 * z, (22 + k * 46) * z, (13 + k * 24) * z, 0, 0, 7); ctx.fill();
+  for (let i = 0; i < 8; i++) { /* smoke plume leaning east with the wind */
+    const k = ((t * 0.07 + i / 8) % 1), px = s.x + k * (230 + S.wind.dx * 120) * z;
+    const py = s.y - h - k * 68 * z, rw = (30 + k * 72) * z, rh = (19 + k * 38) * z;
+    ctx.fillStyle = 'rgba(90,110,120,' + (0.34 * (1 - k * 0.65)) + ')';  /* slate under-shadow */
+    ctx.beginPath(); ctx.ellipse(px + 5 * z, py + 6 * z, rw, rh, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(243,248,250,' + (0.78 * (1 - k * 0.65)) + ')';
+    ctx.beginPath(); ctx.ellipse(px, py, rw, rh, 0, 0, 7); ctx.fill();
   }
 };
 RL.drawSevenFalls = function (ctx, S, t) {
@@ -310,7 +337,7 @@ RL.drawKiteDiamond = function (ctx, x, y, f, tilt) {
   ctx.restore();
 };
 RL.drawRaft = function (ctx, S, x, y, ang, t) {
-  const s = RL.toScreen(S, x, y), f = RL.figureScale(S) * 1.15;
+  const s = RL.toScreen(S, x, y), f = RL.figureScale(S) * 1.15 * (S.shot === 'cover' ? 1.2 : 1);
   ctx.fillStyle = 'rgba(255,255,255,0.5)';
   ctx.beginPath(); ctx.ellipse(s.x - Math.cos(ang) * 34 * f, s.y - Math.sin(ang) * 20 * f + 8 * f, 40 * f, 11 * f, ang * 0.4, 0, 7); ctx.fill();
   ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(ang * 0.35);
@@ -396,8 +423,8 @@ RL.drawWorld = function (ctx, S, t) {
   /* Landmark name pills in the world. */
   for (const lm of RL.LANDMARKS) {
     const s = RL.toScreen(S, lm.x, lm.y);
-    if (s.x < 40 || s.x > S.view.w - 40 || s.y < 30 || s.y > S.view.h - 20) continue;
-    const lift = lm.kind === 'volcano' ? -38 : lm.kind === 'falls' ? -52 : lm.kind === 'tower' ? -34 : 58;
+    if (s.x < 40 || s.x > S.view.w - 40 || s.y < 30 || s.y > S.view.h + 90) continue;
+    const lift = lm.kind === 'volcano' ? -38 : lm.kind === 'falls' ? 96 : lm.kind === 'tower' ? -34 : 58;
     const labelY = s.y - lift;
     if (labelY < 24 || labelY > S.view.h - 24) continue;
     const labelX = RL.clamp(s.x + (lm.kind === 'salt' ? -150 : 0), 96, S.view.w - 96);
@@ -420,7 +447,9 @@ RL.drawWorld = function (ctx, S, t) {
   RL.drawLeaningRain(ctx, S, t);
 };
 RL.drawHero = function (ctx, S, t) {
-  const p = S.player, s = RL.toScreen(S, p.x, p.y), f = RL.figureScale(S) * 1.12;
+  const p = S.player, s = RL.toScreen(S, p.x, p.y);
+  /* Cover framing is wide, so the hero and kite read at 1.35x there. */
+  const f = RL.figureScale(S) * 1.12 * (S.shot === 'cover' ? 1.35 : 1);
   if (S.mode === 'raft') {
     RL.drawRaft(ctx, S, p.x, p.y, S.raft.ang, t);
     RL.drawPerson(ctx, s.x - 32 * f, s.y - 4 * f, f * 0.95, '#E04F33', '#F4C95D', 0, p.face);
