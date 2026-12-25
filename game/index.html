@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WHERE THE RAIN LEANS — cross one monsoon valley on foot, raft, tram and kite</title>
+<style>
+  html, body { margin: 0; padding: 0; overflow: hidden; background: #263849;
+    font-family: Georgia, 'Times New Roman', serif; }
+  #gameCanvas { display: block; }
+  .cornerButton { position: fixed; top: 16px; z-index: 5; cursor: pointer;
+    background: rgba(29,43,51,0.9); color: #FFF3D6; border: 2px solid #F4C95D;
+    border-radius: 11px; padding: 9px 16px; font: 900 16px Georgia, serif; }
+  .cornerButton:hover { background: #E04F33; }
+  #muteButton { right: 16px; }
+  #mapButton { right: 150px; }
+  #helpStrip { position: fixed; right: 16px; top: 64px; z-index: 4; max-width: 300px;
+    background: rgba(29,43,51,0.72); color: #FFF3D6; border-radius: 11px;
+    padding: 8px 12px; font-size: 14px; line-height: 1.45; pointer-events: none; }
+  #helpStrip b { color: #F4C95D; }
+</style>
+</head>
+<body>
+<canvas id="gameCanvas" aria-label="Where the Rain Leans: an open world monsoon valley game"></canvas>
+<button id="mapButton" class="cornerButton" type="button">MAP (M)</button>
+<button id="muteButton" class="cornerButton" type="button">MUTE</button>
+<div id="helpStrip"><b>Open 6 sluices</b> before the flood reaches Morning Market Town.
+Cross on <b>foot, raft, tram and kite</b>. Wind turns every 90 seconds and the rain leans with it.</div>
+<script src="src/monsoon-valley-world.js"></script>
+<script src="src/oblique-terrace-renderer.js"></script>
+<script src="src/wind-and-leaning-rain.js"></script>
+<script src="src/four-ways-to-cross.js"></script>
+<script src="src/sluices-and-flood.js"></script>
+<script src="src/route-planner-map.js"></script>
+<script src="src/npc-requests.js"></script>
+<script src="src/hud-compass-minimap.js"></script>
+<script src="src/gamelan-rain-audio.js"></script>
+<script src="src/shot-mode-screenshots.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
