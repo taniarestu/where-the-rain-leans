@@ -132,20 +132,22 @@ RL.drawFailPanel = function (ctx, S) {
 };
 RL.drawFinalePanel = function (ctx, S) {
   if (!S.finale || S.finaleDismissed) return;
-  const w = Math.min(780, S.view.w - 60), h = 252, x = (S.view.w - w) / 2, y = S.view.h - h - 26;
-  ctx.fillStyle = 'rgba(29,43,51,0.88)'; RL.roundRect(ctx, x, y, w, h, 18); ctx.fill();
+  /* Compact and translucent: the canal ring, the saved town and the
+     kite stay visible above and through the panel. */
+  const w = Math.min(730, S.view.w - 60), h = 188, x = (S.view.w - w) / 2, y = S.view.h - h - 18;
+  ctx.fillStyle = 'rgba(29,43,51,0.76)'; RL.roundRect(ctx, x, y, w, h, 18); ctx.fill();
   ctx.strokeStyle = '#F4C95D'; ctx.lineWidth = 3.5; ctx.stroke();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#F4C95D'; ctx.font = '900 38px Georgia, serif';
-  ctx.fillText('THE TOWN STAYS DRY', S.view.w / 2, y + 42);
-  ctx.fillStyle = '#FFF3D6'; ctx.font = '900 26px Georgia, serif';
-  ctx.fillText('LANDMARKS ' + S.visited.length + '/9  ·  SLUICES 6/6  ·  WAYS CROSSED ' + S.ways.length + '/4', S.view.w / 2, y + 96);
-  ctx.font = '700 24px Georgia, serif';
-  ctx.fillText('Time ' + RL.formatClock(S.elapsed) + '  ·  Flood held back with ' + RL.formatClock(S.floodT) + ' to spare', S.view.w / 2, y + 138);
-  ctx.fillStyle = '#F4C95D'; ctx.font = '900 27px Georgia, serif';
-  ctx.fillText(RL.finaleRating(S), S.view.w / 2, y + 180);
-  ctx.fillStyle = 'rgba(255,243,214,0.85)'; ctx.font = '19px Georgia, serif';
-  ctx.fillText('Press Enter to keep exploring the valley', S.view.w / 2, y + 222);
+  ctx.fillStyle = '#F4C95D'; ctx.font = '900 36px Georgia, serif';
+  ctx.fillText('THE TOWN STAYS DRY', S.view.w / 2, y + 34);
+  ctx.fillStyle = '#FFF3D6'; ctx.font = '900 27px Georgia, serif';
+  ctx.fillText('LANDMARKS ' + S.visited.length + '/9  ·  SLUICES 6/6  ·  WAYS CROSSED ' + S.ways.length + '/4', S.view.w / 2, y + 78);
+  ctx.font = '700 22px Georgia, serif';
+  ctx.fillText('Time ' + RL.formatClock(S.elapsed) + '  ·  Flood held back with ' + RL.formatClock(S.floodT) + ' to spare', S.view.w / 2, y + 112);
+  ctx.fillStyle = '#F4C95D'; ctx.font = '900 26px Georgia, serif';
+  ctx.fillText(RL.finaleRating(S), S.view.w / 2, y + 146);
+  ctx.fillStyle = 'rgba(255,243,214,0.85)'; ctx.font = '16px Georgia, serif';
+  ctx.fillText('Press Enter to keep exploring the valley', S.view.w / 2, y + 172);
 };
 RL.wrapText = function (ctx, text, cx, y, maxWidth, lineHeight) {
   const words = text.split(' '); let line = '', yy = y;

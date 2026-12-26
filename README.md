@@ -50,7 +50,8 @@ the game), and `?test=1` runs a logic self-test of all four ways to cross.
 
 Each file in `game/src/` has one job, named for what it does:
 `monsoon-valley-world.js` (authored valley data), `oblique-terrace-renderer.js`
-(2.5D canvas engine), `wind-and-leaning-rain.js`, `four-ways-to-cross.js`,
+(2.5D canvas engine), `valley-depth-and-life.js` (layered horizon, patchwork
+fields, lanterns, boats, birds), `wind-and-leaning-rain.js`, `four-ways-to-cross.js`,
 `sluices-and-flood.js`, `route-planner-map.js`, `npc-requests.js`,
 `hud-compass-minimap.js`, `gamelan-rain-audio.js` (synthesized WebAudio),
 `shot-mode-screenshots.js`, `main.js` (bootstrap, input, loop, save).

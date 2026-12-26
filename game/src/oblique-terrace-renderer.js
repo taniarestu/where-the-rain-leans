@@ -32,12 +32,12 @@ RL.strokeWorldPath = function (ctx, S, line, width, color, dash) {
 
 RL.drawValleyGround = function (ctx, S) {
   const g = ctx.createLinearGradient(0, 0, 0, S.view.h);
-  g.addColorStop(0, '#7E9A8E'); g.addColorStop(0.45, '#4A6B62'); g.addColorStop(1, '#33544C');
+  g.addColorStop(0, '#93B4A2'); g.addColorStop(0.45, '#527A68'); g.addColorStop(1, '#2E5246');
   ctx.fillStyle = g; ctx.fillRect(0, 0, S.view.w, S.view.h);
   for (const p of S.deco.patches) {
     const s = RL.toScreen(S, p.x, p.y);
     if (s.x < -500 || s.x > S.view.w + 500 || s.y < -300 || s.y > S.view.h + 300) continue;
-    ctx.fillStyle = p.tone > 0.6 ? 'rgba(200,162,82,0.13)' : (p.tone > 0.3 ? 'rgba(143,168,178,0.14)' : 'rgba(39,64,59,0.20)');
+    ctx.fillStyle = p.tone > 0.6 ? 'rgba(216,178,92,0.22)' : (p.tone > 0.3 ? 'rgba(127,166,83,0.20)' : 'rgba(28,56,48,0.26)');
     ctx.beginPath(); ctx.ellipse(s.x, s.y, p.rx * S.cam.zoom, p.ry * S.cam.zoom * RL.OBLIQUE, 0.3, 0, 7); ctx.fill();
   }
   /* Northern haze horizon behind Sail Mountain. */
@@ -95,11 +95,13 @@ RL.drawSaltPans = function (ctx, S) {
 RL.drawRiverAndFlood = function (ctx, S, t) {
   const z = S.cam.zoom;
   for (const line of [RL.RIVER, RL.BRANCH]) {
-    RL.strokeWorldPath(ctx, S, line, 96 * z, '#C9B083');
-    RL.strokeWorldPath(ctx, S, line, 78 * z, '#5E93A8');
-    RL.strokeWorldPath(ctx, S, line, 56 * z, '#8FC3D4');
+    RL.strokeWorldPath(ctx, S, line, 104 * z, '#D8BE8E');               /* sandy bank */
+    RL.strokeWorldPath(ctx, S, line, 90 * z, 'rgba(255,255,255,0.75)'); /* foam edge */
+    RL.strokeWorldPath(ctx, S, line, 80 * z, '#4E86A0');
+    RL.strokeWorldPath(ctx, S, line, 58 * z, '#8FC3D4');
+    RL.strokeWorldPath(ctx, S, line, 30 * z, 'rgba(203,230,236,0.55)');
     ctx.lineDashOffset = -t * 60;
-    RL.strokeWorldPath(ctx, S, line, Math.max(1.5, 5 * z), 'rgba(255,255,255,0.55)', [16 * z, 26 * z]);
+    RL.strokeWorldPath(ctx, S, line, Math.max(1.6, 4.5 * z), 'rgba(255,255,255,0.55)', [10 * z, 36 * z]);
     ctx.lineDashOffset = 0;
   }
   /* Flood front: indigo wash north of the line, foam edge on the river. */
@@ -177,9 +179,31 @@ RL.drawExtrudedHouse = function (ctx, S, house) {
   ctx.lineTo(s.x + w / 2 + d * 0.45 + 5 * z, s.y - tall - d * 0.4); ctx.lineTo(s.x + w / 2 + 5 * z, s.y - tall);
   ctx.closePath(); ctx.fill();
   ctx.strokeStyle = 'rgba(29,43,51,0.35)'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.fillStyle = '#F4C95D';
+  ctx.strokeStyle = 'rgba(255,243,214,0.55)'; ctx.lineWidth = Math.max(1, 2.4 * z);   /* roof ridge */
+  ctx.beginPath(); ctx.moveTo(s.x, s.y - tall - d * 0.85);
+  ctx.lineTo(s.x + w / 2 + d * 0.45 + 5 * z, s.y - tall - d * 0.4); ctx.stroke();
+  /* Lit windows with a warm glow, a door, and a striped market awning. */
   const wins = 2 + Math.floor(house.seed * 3);
-  for (let i = 0; i < wins; i++) ctx.fillRect(s.x - w / 2 + 8 * z + i * (w - 16 * z) / Math.max(1, wins - 1) - 3 * z, s.y - tall * 0.62, 6 * z, 8 * z);
+  for (let i = 0; i < wins; i++) {
+    const wx = s.x - w / 2 + 8 * z + i * (w - 16 * z) / Math.max(1, wins - 1) - 4 * z;
+    ctx.fillStyle = 'rgba(244,201,93,0.35)';
+    ctx.beginPath(); ctx.arc(wx + 4 * z, s.y - tall * 0.58, 9 * z, 0, 7); ctx.fill();
+    ctx.fillStyle = '#FFD98A'; ctx.fillRect(wx, s.y - tall * 0.68, 8 * z, 11 * z);
+    ctx.strokeStyle = 'rgba(110,82,54,0.8)'; ctx.lineWidth = 1; ctx.strokeRect(wx, s.y - tall * 0.68, 8 * z, 11 * z);
+  }
+  ctx.fillStyle = '#6E5236'; ctx.fillRect(s.x - 5 * z, s.y - tall * 0.42, 10 * z, tall * 0.42);
+  if (house.seed > 0.45) {
+    const awnY = s.y - tall * 0.46;
+    for (let i = 0; i < 5; i++) {
+      ctx.fillStyle = i % 2 ? '#FFF3D6' : house.roof;
+      ctx.beginPath();
+      ctx.moveTo(s.x - w * 0.42 + i * w * 0.168, awnY);
+      ctx.lineTo(s.x - w * 0.42 + (i + 1) * w * 0.168, awnY);
+      ctx.lineTo(s.x - w * 0.46 + (i + 1) * w * 0.184, awnY + 9 * z);
+      ctx.lineTo(s.x - w * 0.46 + i * w * 0.184, awnY + 9 * z);
+      ctx.closePath(); ctx.fill();
+    }
+  }
 };
 RL.drawTree = function (ctx, S, tree, t) {
   const s = RL.toScreen(S, tree.x, tree.y), z = Math.max(S.cam.zoom, 0.5);
@@ -194,6 +218,17 @@ RL.drawTree = function (ctx, S, tree, t) {
     ctx.fillStyle = greens[i];
     ctx.beginPath(); ctx.ellipse(s.x + sway + (i - 1) * tree.r * 0.42 * z, s.y - tree.r * (0.95 + i * 0.28) * z,
       tree.r * (0.78 - i * 0.14) * z, tree.r * (0.55 - i * 0.09) * z, 0, 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(168,199,120,0.55)';   /* sunlit crown */
+  ctx.beginPath(); ctx.ellipse(s.x + sway + tree.r * 0.3 * z, s.y - tree.r * 1.62 * z,
+    tree.r * 0.34 * z, tree.r * 0.22 * z, -0.4, 0, 7); ctx.fill();
+  if (tree.tone > 0.78) {                      /* fruiting / blossom tree */
+    ctx.fillStyle = tree.tone > 0.9 ? '#E8836B' : '#F4C95D';
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath();
+      ctx.arc(s.x + sway + Math.sin(i * 2.4 + tree.x) * tree.r * 0.5 * z,
+        s.y - tree.r * (1.05 + (i % 3) * 0.3) * z, 3.2 * z, 0, 7); ctx.fill();
+    }
   }
 };
 RL.drawBamboo = function (ctx, S, stalk, t) {
@@ -216,8 +251,7 @@ RL.drawTramBridgeAndLine = function (ctx, S) {
   ctx.fillStyle = 'rgba(29,43,51,0.55)';
   ctx.beginPath(); ctx.moveTo(g1.x, g1.y); ctx.lineTo(g2.x, g2.y);
   ctx.lineTo(g2.x + 90 * z, g2.y + 60 * z); ctx.lineTo(g1.x + 90 * z, g1.y + 60 * z); ctx.closePath(); ctx.fill();
-  RL.strokeWorldPath(ctx, S, RL.TRAM_LINE, Math.max(2, 13 * z), '#8A7A5E');
-  RL.strokeWorldPath(ctx, S, RL.TRAM_LINE, Math.max(1.4, 4 * z), '#D8DEE2');
+  RL.drawTramRailsWithSleepers(ctx, S);
   /* Stone arch bridge deck across the gorge. */
   const a = RL.toScreen(S, 2400, 1160), b = RL.toScreen(S, 2680, 960), f = RL.figureScale(S);
   ctx.strokeStyle = '#9AA3A8'; ctx.lineWidth = 17 * f; ctx.lineCap = 'round';
@@ -269,6 +303,13 @@ RL.drawSluiceGate = function (ctx, S, sluice, open, t) {
     for (let i = 0; i < 7; i++) {
       const k = (t * 1.4 + i / 7) % 1;
       ctx.beginPath(); ctx.ellipse(s.x + Math.sin(i * 9) * 30 * f, s.y + (18 + k * 95) * f, (10 + k * 20) * f, 6 * f, 0, 0, 7); ctx.fill();
+    }
+    /* Churning foam collar where the surge lands. */
+    for (let i = 0; i < 9; i++) {
+      const k = (t * 0.9 + i / 9) % 1;
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.75 * (1 - k)) + ')';
+      ctx.lineWidth = 3.4 * f;
+      ctx.beginPath(); ctx.ellipse(s.x, s.y + 104 * f, (18 + k * 58) * f, (6 + k * 16) * f, 0, 0, 7); ctx.stroke();
     }
   }
   ctx.fillStyle = '#8A949A';
@@ -337,7 +378,7 @@ RL.drawKiteDiamond = function (ctx, x, y, f, tilt) {
   ctx.restore();
 };
 RL.drawRaft = function (ctx, S, x, y, ang, t) {
-  const s = RL.toScreen(S, x, y), f = RL.figureScale(S) * 1.15 * (S.shot === 'cover' ? 1.2 : 1);
+  const s = RL.toScreen(S, x, y), f = RL.figureScale(S) * 1.15 * (S.shot === 'cover' ? 1.5 : 1);
   ctx.fillStyle = 'rgba(255,255,255,0.5)';
   ctx.beginPath(); ctx.ellipse(s.x - Math.cos(ang) * 34 * f, s.y - Math.sin(ang) * 20 * f + 8 * f, 40 * f, 11 * f, ang * 0.4, 0, 7); ctx.fill();
   ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(ang * 0.35);
@@ -368,27 +409,56 @@ RL.drawTramCar = function (ctx, S, x, y, ang) {
   for (let i = 0; i < 5; i++) ctx.fillRect((-46 + i * 21) * f, -40 * f, 15 * f, 13 * f);
   ctx.fillStyle = '#263849';
   for (const wx of [-36, 36]) { ctx.beginPath(); ctx.arc(wx * f, 6 * f, 10 * f, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#8A949A';   /* steel bogies riding the rails */
+  for (const wx of [-36, 36]) ctx.fillRect((wx - 13) * f, 0, 26 * f, 6 * f);
+  ctx.fillStyle = 'rgba(255,217,138,0.5)';   /* headlamp glow */
+  ctx.beginPath(); ctx.arc(58 * f, -22 * f, 13 * f, 0, 7); ctx.fill();
+  ctx.fillStyle = '#FFD98A'; ctx.beginPath(); ctx.arc(57 * f, -22 * f, 5.5 * f, 0, 7); ctx.fill();
   ctx.strokeStyle = '#263849'; ctx.lineWidth = 3 * f;
   ctx.beginPath(); ctx.moveTo(-14 * f, -58 * f); ctx.lineTo(0, -76 * f); ctx.lineTo(16 * f, -58 * f); ctx.stroke();
+  ctx.strokeStyle = '#F4C95D'; ctx.lineWidth = 3.4 * f;   /* pantograph shoe on the wire */
+  ctx.beginPath(); ctx.moveTo(-13 * f, -77 * f); ctx.lineTo(15 * f, -77 * f); ctx.stroke();
   ctx.restore();
+  RL.labelPill(ctx, s.x, s.y + 40 * f, 'TRAM', Math.max(13, 15 * f), 'rgba(31,74,68,0.92)', '#FFF3D6');
 };
 RL.drawRouteInWorld = function (ctx, S, t) {
   if (!S.route || S.route.pts.length < 2) return;
-  ctx.lineDashOffset = -t * 46;
-  RL.strokeWorldPath(ctx, S, S.route.pts, 7, 'rgba(38,56,73,0.65)', [20, 15]);
-  RL.strokeWorldPath(ctx, S, S.route.pts, 4.5, '#F4C95D', [20, 15]);
+  /* A fat gold ribbon with a dark casing: the planned route is the first
+     thing the eye follows across the valley, even at thumbnail size. */
+  ctx.lineDashOffset = -t * 52;
+  RL.strokeWorldPath(ctx, S, S.route.pts, 15, 'rgba(29,43,51,0.85)', [30, 17]);
+  RL.strokeWorldPath(ctx, S, S.route.pts, 9.5, '#F4C95D', [30, 17]);
+  RL.strokeWorldPath(ctx, S, S.route.pts, 3.5, '#FFF3D6', [30, 17]);
   ctx.lineDashOffset = 0;
+  const start = RL.toScreen(S, S.route.pts[0][0], S.route.pts[0][1]);
+  ctx.strokeStyle = '#F4C95D'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.ellipse(start.x, start.y + 4, 26, 10, 0, 0, 7); ctx.stroke();
   const end = S.route.pts[S.route.pts.length - 1], s = RL.toScreen(S, end[0], end[1]);
-  ctx.fillStyle = '#E04F33'; ctx.beginPath(); ctx.arc(s.x, s.y - 26, 13, 0, 7); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(s.x - 8, s.y - 16); ctx.lineTo(s.x + 8, s.y - 16); ctx.lineTo(s.x, s.y - 2); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#FFF3D6'; ctx.beginPath(); ctx.arc(s.x, s.y - 26, 5.5, 0, 7); ctx.fill();
+  const bob = Math.sin(t * 3.2) * 4;
+  ctx.fillStyle = 'rgba(224,79,51,0.30)';
+  ctx.beginPath(); ctx.arc(s.x, s.y - 40 + bob, 30, 0, 7); ctx.fill();
+  ctx.fillStyle = '#E04F33'; ctx.beginPath(); ctx.arc(s.x, s.y - 40 + bob, 19, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(s.x - 12, s.y - 26 + bob); ctx.lineTo(s.x + 12, s.y - 26 + bob);
+  ctx.lineTo(s.x, s.y - 4 + bob); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#FFF3D6'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(s.x, s.y - 40 + bob, 19, 0, 7); ctx.stroke();
+  ctx.fillStyle = '#FFF3D6'; ctx.beginPath(); ctx.arc(s.x, s.y - 40 + bob, 8, 0, 7); ctx.fill();
+  if (S.route.label) RL.labelPill(ctx, s.x - 72, s.y - 66 + bob, S.route.label, 16, 'rgba(224,79,51,0.94)');
 };
 RL.drawWorld = function (ctx, S, t) {
   RL.drawValleyGround(ctx, S);
+  RL.drawLayeredHorizon(ctx, S, t);
+  RL.drawPatchworkFields(ctx, S);
   RL.drawMirrorTerraces(ctx, S, t);
   RL.drawSaltPans(ctx, S);
-  for (const path of RL.PATHS) RL.strokeWorldPath(ctx, S, path, Math.max(2, 17 * S.cam.zoom), 'rgba(201,176,131,0.75)');
+  for (const path of RL.PATHS) {
+    RL.strokeWorldPath(ctx, S, path, Math.max(3, 24 * S.cam.zoom), 'rgba(110,82,54,0.55)');
+    RL.strokeWorldPath(ctx, S, path, Math.max(2.4, 17 * S.cam.zoom), 'rgba(224,198,150,0.95)');
+    RL.strokeWorldPath(ctx, S, path, Math.max(1.2, 3 * S.cam.zoom), 'rgba(255,243,214,0.6)', [14 * S.cam.zoom, 18 * S.cam.zoom]);
+  }
   RL.drawRiverAndFlood(ctx, S, t);
+  RL.drawGroundLife(ctx, S, t);
+  RL.drawRiverBoats(ctx, S, t);
   RL.drawTramBridgeAndLine(ctx, S);
   RL.drawSailMountain(ctx, S, t);
   RL.drawSevenFalls(ctx, S, t);
@@ -399,9 +469,20 @@ RL.drawWorld = function (ctx, S, t) {
   for (const h of S.deco.houses) solids.push({ y: h.y, draw: () => RL.drawExtrudedHouse(ctx, S, h) });
   for (const st of S.deco.stalls) solids.push({ y: st.y, draw: () => {
     const s = RL.toScreen(S, st.x, st.y), f = RL.figureScale(S);
+    ctx.fillStyle = 'rgba(20,40,38,0.28)';
+    ctx.beginPath(); ctx.ellipse(s.x, s.y + 2 * f, 20 * f, 6 * f, 0, 0, 7); ctx.fill();
     ctx.fillStyle = '#8A6A48'; ctx.fillRect(s.x - 15 * f, s.y - 16 * f, 30 * f, 16 * f);
-    ctx.fillStyle = st.color;
-    ctx.beginPath(); ctx.moveTo(s.x - 19 * f, s.y - 16 * f); ctx.lineTo(s.x, s.y - 34 * f); ctx.lineTo(s.x + 19 * f, s.y - 16 * f); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#F4C95D';   /* goods glowing on the counter */
+    for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(s.x - 10 * f + i * 7 * f, s.y - 18 * f, 3.2 * f, 0, 7); ctx.fill(); }
+    for (let i = 0; i < 4; i++) {   /* striped market canopy */
+      ctx.fillStyle = i % 2 ? '#FFF3D6' : st.color;
+      ctx.beginPath();
+      ctx.moveTo(s.x - 20 * f + i * 10 * f, s.y - 17 * f);
+      ctx.lineTo(s.x - 20 * f + (i + 1) * 10 * f, s.y - 17 * f);
+      ctx.lineTo(s.x + (i - 1) * 4 * f, s.y - 36 * f);
+      ctx.lineTo(s.x + (i - 2) * 4 * f, s.y - 36 * f);
+      ctx.closePath(); ctx.fill();
+    }
   }});
   for (const tr of S.deco.trees) solids.push({ y: tr.y, draw: () => RL.drawTree(ctx, S, tr, t) });
   for (const b of S.deco.bamboo) solids.push({ y: b.y, draw: () => RL.drawBamboo(ctx, S, b, t) });
@@ -414,6 +495,8 @@ RL.drawWorld = function (ctx, S, t) {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', s.x + 20 * f, s.y - 71 * f);
   }});
   solids.sort((a, b) => a.y - b.y).forEach(o => o.draw());
+  RL.drawMarketLanterns(ctx, S, t);
+  RL.drawCloudShadows(ctx, S, t);
   RL.drawRouteInWorld(ctx, S, t);
   /* Vehicles and hero above the sorted layer so they always read. */
   const tramPos = RL.tramPosition(S);
@@ -425,9 +508,12 @@ RL.drawWorld = function (ctx, S, t) {
     const s = RL.toScreen(S, lm.x, lm.y);
     if (s.x < 40 || s.x > S.view.w - 40 || s.y < 30 || s.y > S.view.h + 90) continue;
     const lift = lm.kind === 'volcano' ? -38 : lm.kind === 'falls' ? 96 : lm.kind === 'tower' ? -34 : 58;
-    const labelY = s.y - lift;
+    let labelY = s.y - lift;
     if (labelY < 24 || labelY > S.view.h - 24) continue;
-    const labelX = RL.clamp(s.x + (lm.kind === 'salt' ? -150 : 0), 96, S.view.w - 96);
+    let labelX = RL.clamp(s.x + (lm.kind === 'salt' ? -170 : 0), 96, S.view.w - 96);
+    /* Keep name pills clear of the HUD panels and the minimap. */
+    if (labelY < 150 && labelX < 660) labelY = 156;
+    if (labelX > S.view.w - 310 && labelY > S.view.h - 250) { labelX = S.view.w - 430; labelY = Math.min(labelY, S.view.h - 262); }
     RL.labelPill(ctx, labelX, labelY, lm.name, S.cam.zoom < 0.55 ? 15 : 14);
   }
   for (const kp of RL.KITE_POINTS) {
@@ -444,12 +530,14 @@ RL.drawWorld = function (ctx, S, t) {
     dg.addColorStop(1, 'rgba(38,56,73,' + 0.18 * S.dusk + ')');
     ctx.fillStyle = dg; ctx.fillRect(0, 0, S.view.w, S.view.h);
   }
+  RL.drawBirdFlock(ctx, S, t);
   RL.drawLeaningRain(ctx, S, t);
+  RL.drawVignetteAndGrade(ctx, S);
 };
 RL.drawHero = function (ctx, S, t) {
   const p = S.player, s = RL.toScreen(S, p.x, p.y);
-  /* Cover framing is wide, so the hero and kite read at 1.35x there. */
-  const f = RL.figureScale(S) * 1.12 * (S.shot === 'cover' ? 1.35 : 1);
+  /* Cover framing is wide, so the hero and kite read at 1.7x there. */
+  const f = RL.figureScale(S) * 1.12 * (S.shot === 'cover' ? 1.7 : 1);
   if (S.mode === 'raft') {
     RL.drawRaft(ctx, S, p.x, p.y, S.raft.ang, t);
     RL.drawPerson(ctx, s.x - 32 * f, s.y - 4 * f, f * 0.95, '#E04F33', '#F4C95D', 0, p.face);

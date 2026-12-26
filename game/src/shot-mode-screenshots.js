@@ -19,12 +19,13 @@ RL.stageShot = function (S, shot) {
     S.ways = ['foot', 'raft', 'tram'];
     S.floodT = 252; S.elapsed = 348;
     S.mode = 'foot';
-    S.player.x = 1420; S.player.y = 1620;
-    S.raft.x = 1340; S.raft.y = 1680; S.raft.ang = -0.5;
+    S.player.x = 1460; S.player.y = 1600;
+    S.raft.x = 1280; S.raft.y = 1730; S.raft.ang = -0.5;
     S.tram.t = 0.64; S.tram.dir = 1;           /* east span of the bridge */
-    /* Wider, further north than before: Sail Mountain's cone and smoke
-       plume clear the top-left HUD instead of hiding behind it. */
-    S.cam.x = 1900; S.cam.y = 655; S.cam.zoom = 0.33; S.cam.locked = true;
+    /* Wide valley framing with the layered northern horizon on top:
+       Sail Mountain's cone and smoke clear the top-left HUD, the hero
+       and raft anchor the lower left, town and salt pans the bottom. */
+    S.cam.x = 1920; S.cam.y = 690; S.cam.zoom = 0.34; S.cam.locked = true;
     S.route = { pts: [[1420, 1620], [1880, 1560], [2360, 1300]], label: 'Gorge Sluice',
       estimate: 'by tram across the gorge · about 1.4 min' };
     S.banner = null;
@@ -61,7 +62,9 @@ RL.stageShot = function (S, shot) {
     S.player.x = 1980; S.player.y = 1240; S.player.alt = 34; S.player.heading = -0.5;
     S.raft.x = 1595; S.raft.y = 1845;
     S.tram.t = 0.45; S.tram.dir = 1;
-    S.cam.x = 1900; S.cam.y = 1280; S.cam.zoom = 0.46; S.cam.locked = true;
+    /* Pulled back and south so the glowing canal ring and the saved
+       town stay visible above the compact finale panel. */
+    S.cam.x = 1900; S.cam.y = 1350; S.cam.zoom = 0.42; S.cam.locked = true;
     S.route = null; S.banner = null;
   } else if (shot === 'fail') {
     S.opened = [true, true, false, false, false, false];
